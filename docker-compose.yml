@@ -23,6 +23,8 @@ x-php: &php
 services:
     nginx-1:
         <<: *nginx
+        environment:
+            PHP_UPSTREAM: "laravel-1"
         depends_on:
             - laravel-1
         ports:
@@ -30,6 +32,8 @@ services:
 
     nginx-2:
         <<: *nginx
+        environment:
+            PHP_UPSTREAM: "laravel-2"
         depends_on:
             - laravel-2
         ports:

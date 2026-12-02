@@ -37,10 +37,16 @@ services:
 
     laravel-1:
         <<: *php
+        environment:
+            SERVER_LABEL: "Serveur 1"
+            APP_URL: "http://localhost:80"
 
 
     laravel-2:
         <<: *php
+        environment:
+            SERVER_LABEL: "Serveur 2"
+            APP_URL: "http://localhost:90"
 
 
     db:

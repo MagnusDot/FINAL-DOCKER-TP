@@ -3,9 +3,6 @@ set -e
 
 git config --global --add safe.directory /var/www/html/laravel
 
-export COMPOSER_PROCESS_TIMEOUT=2000
-
-
 if [ "$IS_PRIMARY" = "true" ]; then
     composer install --no-interaction --optimize-autoloader
     grep -q '^APP_KEY=base64:' .env || php artisan key:generate --force

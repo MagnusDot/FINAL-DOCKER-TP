@@ -1,7 +1,7 @@
 x-nginx: &nginx
     image: nginx:latest
     volumes:
-        - ./default.conf.template:/etc/nginx/templates/default.conf.template:ro
+        - ./conf/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
         - .:/var/www/html/laravel/
     networks:
         - front
@@ -11,7 +11,8 @@ x-php: &php
         context: .
         dockerfile: Dockerfile
     depends_on:
-        - db
+        db :
+            condition: service_healthy
     volumes:
         - .:/var/www/html/laravel/
     networks:
@@ -26,7 +27,8 @@ services:
         environment:
             PHP_UPSTREAM: "laravel-1"
         depends_on:
-            - laravel-1
+            laravel-1:
+                condition: service_healthy
         ports:
             - "80:80"
 
@@ -44,17 +46,25 @@ services:
         environment:
             SERVER_LABEL: "Serveur 1"
             APP_URL: "http://localhost:80"
-
+            IS_PRIMARY: "true"
+        healthcheck:
+            test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
+            interval: 5s
+            start_period: 600s
 
     laravel-2:
         <<: *php
         environment:
             SERVER_LABEL: "Serveur 2"
             APP_URL: "http://localhost:90"
-
+        depends_on:
+            db: 
+                condition: service_healthy
+            laravel-1:
+                condition: service_healthy
 
     db:
-        image: mysql:latest
+        image: mysql:8
         restart: always
         environment:
             MYSQL_USER: ${DB_USERNAME}
@@ -63,6 +73,13 @@ services:
             MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
         volumes:
             - db-data:/var/lib/mysql
+
+        healthcheck:
+            test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+            interval: 5s
+            timeout: 5s
+            retries: 10
+            start_period: 30s
         networks:
             - back
 
